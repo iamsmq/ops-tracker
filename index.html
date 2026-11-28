@@ -110,6 +110,8 @@ tbody tr:hover{background:#f8fafb}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em}
 .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.warn{background:var(--warn-bg);color:var(--warn)}
 .tag.risk{background:var(--risk-bg);color:var(--risk)} .tag.idle{background:var(--idle-bg);color:var(--idle)}
+.tag.new{background:#eaf2ff;color:#0a5bd3}
+.dlt-up{color:var(--ok);font-weight:700} .dlt-dn{color:var(--risk);font-weight:700} .dlt-0{color:var(--muted)}
 .pod-ok{color:var(--ok);font-weight:640}.pod-warn{color:var(--warn);font-weight:640}.pod-risk{color:var(--risk);font-weight:700}
 .mini tr.totrow td{border-top:2px solid var(--line);background:var(--idle-bg);font-weight:700}
 /* checkbox multi-select */
@@ -372,6 +374,7 @@ select,input[type=number]{font-family:inherit;font-size:13px;border:1px solid va
   <button data-tab="riyadh">Riyadh B2C</button>
   <button data-tab="stations">Stations</button>
   <button data-tab="routes">Routes</button>
+  <button data-tab="track">Tracking</button>
   <button data-tab="low">Low performers <span class="pillcount" id="pcLow">0</span></button>
   <button data-tab="util">Utilization <span class="pillcount" id="pcUtil">0</span></button>
   <button data-tab="delayed">Delayed 1st POD <span class="pillcount" id="pcDelay">0</span></button>
@@ -506,6 +509,28 @@ select,input[type=number]{font-family:inherit;font-size:13px;border:1px solid va
     <div class="kpis" id="routeKpis" style="margin-bottom:16px"></div>
     <div class="card" id="routeChartCard" style="margin-bottom:16px"><div class="hd"><h3>Lowest POD % routes</h3><span class="note">worst 15 in current scope</span></div><div class="bd"><div class="chartbox" style="height:380px"><canvas id="routePodChart"></canvas></div></div></div>
     <div class="card"><div class="hd"><h3>All routes</h3><span class="note" id="routeCount"></span></div><div class="scroll" id="routeTableWrap"></div></div>
+  </div>
+
+  <!-- COURIER TRACKING -->
+  <div class="view" data-view="track">
+    <div class="stntoolbar">
+      <div><h3 id="trackTitle"></h3><div class="desc" id="trackDesc">Each courier vs the previous paste today. Resets at the start of a new day.</div></div>
+      <div class="filterbar" style="margin-left:auto;flex-wrap:wrap;gap:8px">
+        <input type="search" id="trackSearch" class="route-search" placeholder="Find courier / route…" autocomplete="off">
+        <label class="eyebrow">Change</label>
+        <div class="segswitch" id="trackChangeSw">
+          <button data-ch="" class="on">All</button>
+          <button data-ch="down">Dropped</button>
+          <button data-ch="up">Improved</button>
+          <button data-ch="new">New</button>
+        </div>
+        <label class="eyebrow">Vendor</label><div class="msel" id="trackVendMs"></div>
+        <button class="pngbtn mini-btn no-snap" id="trackReset">Reset baseline</button>
+        <button class="pngbtn mini-btn no-snap" id="dlTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+      </div>
+    </div>
+    <div class="kpis" id="trackKpis" style="margin-bottom:16px"></div>
+    <div class="card"><div class="hd"><h3>Courier changes</h3><span class="note" id="trackCount"></span></div><div class="scroll" id="trackTableWrap"></div></div>
   </div>
 
   <!-- LOW PERFORMERS -->
@@ -2333,12 +2358,169 @@ function updatePills(){
 }
 
 /* ---------- render orchestration ---------- */
+/* ---------- courier tracking (vs previous paste, resets daily) ---------- */
+const SNAP_KEY='smsa_courier_snap_v1';
+let COURIER_PREV=null;   // {emp:{...}} previous paste snapshot (same-day only)
+let PREV_STAMP=null;     // timestamp of the baseline paste
+let trackChange='';      // '', 'down', 'up', 'new'
+let trackSearch='';
+let STORAGE_OK=(function(){ try{ localStorage.setItem('__smsa_t','1'); localStorage.removeItem('__smsa_t'); return true; }catch(e){ return false; } })();
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function hhmm(ts){ try{ return new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function courierSnapFromRows(rows){
+  const m={};
+  rows.forEach(r=>{ if(!r.emp) return; const k=r.emp;
+    if(!m[k]) m[k]={emp:k,ofd:0,pod:0,sfSum:0,sfN:0,asg:0,pend:0,route:r.route,isp:r.isp,station:r.station,seg:r.seg};
+    const o=m[k]; o.ofd+=r.ofd||0; o.pod+=r.pod||0; if(r.sf!==null){o.sfSum+=r.sf;o.sfN++;} o.asg+=r.assigned||0; o.pend+=r.pendingPUP||0;
+  });
+  Object.values(m).forEach(o=>{ o.podpct=o.ofd>0?o.pod/o.ofd*100:null; o.sf=o.sfN?o.sfSum/o.sfN:null; o.c2b=o.asg>0?(o.asg-o.pend)/o.asg*100:null; delete o.sfSum; delete o.sfN; });
+  return m;
+}
+// called once per paste/import, before renderAll
+function onDataPasted(){
+  const today=todayKey();
+  let stored=null;
+  if(STORAGE_OK){ try{ stored=JSON.parse(localStorage.getItem(SNAP_KEY)||'null'); }catch(e){} }
+  if(stored && stored.date===today && stored.map){ COURIER_PREV=stored.map; PREV_STAMP=stored.time||null; }
+  else { COURIER_PREV=null; PREV_STAMP=null; }               // new day or first paste -> reset
+  if(STORAGE_OK){ try{ localStorage.setItem(SNAP_KEY, JSON.stringify({date:today, time:Date.now(), map:buildCourierSnapAll()})); }catch(e){} }
+}
+function buildCourierSnapAll(){ return courierSnapFromRows(ROWS.filter(r=>!r.excluded && !r.conflict)); }
+function resetTrack(){ if(STORAGE_OK){ try{ localStorage.removeItem(SNAP_KEY); }catch(e){} } COURIER_PREV=null; PREV_STAMP=null; if(TAB==='track') renderTrack(); toast('Tracking baseline cleared. The next paste starts fresh.'); }
+function dCell(d,dig){
+  if(d===null||d===undefined) return '<td class="dlt-0">—</td>';
+  if(Math.abs(d)<(dig?0.05:0.5)) return '<td class="dlt-0">0</td>';
+  const up=d>0; return '<td class="'+(up?'dlt-up':'dlt-dn')+'">'+(up?'▲':'▼')+Math.abs(d).toFixed(dig)+'</td>';
+}
+function trackScope(){
+  const parts=[SEG==='B2C'?'B2C last-mile':'B2B priority'];
+  if(REGION) parts.push(REGION); if(SUBREGION) parts.push(SUBREGION);
+  if(mselSet('trackVendMs').size) parts.push(mselLabelText('trackVendMs'));
+  return parts.join(' · ');
+}
+function trackData(){
+  const vsel=mselSet('trackVendMs');
+  let sr=segRows().filter(r=>!r.conflict); if(vsel.size) sr=sr.filter(r=>vsel.has(r.isp));
+  const cur=courierSnapFromRows(sr);
+  const all=Object.values(cur).map(c=>{
+    const p=COURIER_PREV?COURIER_PREV[c.emp]:null;
+    c.prev=p||null;
+    c.isNew=COURIER_PREV? !p : false;
+    c.dpod=(p&&p.podpct!==null&&c.podpct!==null)?(c.podpct-p.podpct):null;
+    c.dofd=p?(c.ofd-(p.ofd||0)):null;
+    c.dpodc=p?(c.pod-(p.pod||0)):null;
+    c.dsf=(p&&p.sf!==null&&c.sf!==null)?(c.sf-p.sf):null;
+    return c;
+  });
+  return all;
+}
+function trackTableHTML(list,g){
+  const isB2C=SEG==='B2C';
+  const head='<tr><th class="l">Emp</th><th class="l">Route</th><th class="l">Station</th><th class="l">Vendor</th>'+
+    '<th>OFD</th><th>Δ</th><th>POD</th><th>Δ</th><th>POD%</th><th>Δ</th><th>SF</th><th>Δ</th><th>Trend</th></tr>';
+  let body=list.map(c=>{
+    const pc=c.podpct===null?'':(c.podpct>=g.t?'pod-ok':(c.podpct>=g.r?'pod-warn':'pod-risk'));
+    let trend;
+    if(c.isNew) trend='<span class="tag new">New</span>';
+    else if(c.dpod===null) trend='<span class="tag idle">—</span>';
+    else if(c.dpod>0.05) trend='<span class="tag ok">Improved</span>';
+    else if(c.dpod<-0.05) trend='<span class="tag risk">Dropped</span>';
+    else trend='<span class="tag idle">Flat</span>';
+    return '<tr><td class="l">'+(c.emp||'—')+'</td><td class="l">'+c.route+'</td><td class="l">'+c.station+'</td><td class="l">'+shortV(c.isp)+'</td>'+
+      '<td>'+c.ofd+'</td>'+dCell(c.dofd,0)+'<td>'+c.pod+'</td>'+dCell(c.dpodc,0)+
+      '<td class="'+pc+'">'+fmtPct(c.podpct,0)+'</td>'+dCell(c.dpod,1)+
+      '<td>'+fmtPct(c.sf,0)+'</td>'+dCell(c.dsf,0)+'<td>'+trend+'</td></tr>';
+  }).join('');
+  if(!body) body='<tr><td class="l" colspan="13" style="text-align:center;color:var(--muted);padding:24px">No couriers match these filters.</td></tr>';
+  return '<table class="rtbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+}
+function renderTrack(){
+  const isB2C=SEG==='B2C';
+  document.getElementById('trackTitle').textContent=(isB2C?'B2C':'B2B')+' courier tracking';
+  const kbox=document.getElementById('trackKpis'), wrap=document.getElementById('trackTableWrap'), descEl=document.getElementById('trackDesc');
+  if(!ROWS.length){ kbox.innerHTML=''; document.getElementById('trackCount').textContent=''; wrap.innerHTML='<div class="empty">No data loaded. Paste a Spanel export to start tracking.</div>'; return; }
+  buildVMsel('trackVendMs',renderTrack, vlistOrder(scored().map(r=>r.isp)));
+  const g=tgt();
+  const all=trackData();
+  // description / comparison state
+  if(!STORAGE_OK) descEl.textContent='This browser blocks local storage, so the comparison to the last paste is unavailable. Current numbers still show.';
+  else if(!COURIER_PREV) descEl.textContent='First paste today — no earlier paste to compare against yet. Paste again later to see each courier’s change. Resets at the start of a new day.';
+  else descEl.textContent='Each courier vs the previous paste today'+(PREV_STAMP?(' (at '+hhmm(PREV_STAMP)+')'):'')+'. Resets at the start of a new day.';
+  // KPIs
+  if(COURIER_PREV){
+    const improved=all.filter(c=>c.dpod!==null&&c.dpod>0.05).length;
+    const dropped=all.filter(c=>c.dpod!==null&&c.dpod<-0.05).length;
+    const flat=all.filter(c=>c.dpod!==null&&Math.abs(c.dpod)<=0.05).length;
+    const neu=all.filter(c=>c.isNew).length;
+    const worst=all.filter(c=>c.dpod!==null).sort((a,b)=>a.dpod-b.dpod)[0];
+    const best=all.filter(c=>c.dpod!==null).sort((a,b)=>b.dpod-a.dpod)[0];
+    kbox.innerHTML=[
+      kpi('Couriers tracked', all.length,'', PREV_STAMP?('vs paste at '+hhmm(PREV_STAMP)):'vs last paste',''),
+      kpi('Improved', improved,'', 'POD % up', improved?'ok':''),
+      kpi('Dropped', dropped,'', 'POD % down', dropped?'risk':'ok'),
+      kpi('Unchanged', flat,'', 'no POD % move',''),
+      kpi('New today', neu,'', 'not in last paste',''),
+      kpi('Biggest drop', worst&&worst.dpod<-0.05?('▼'+Math.abs(worst.dpod).toFixed(1)):'—','', worst&&worst.dpod<-0.05?(worst.emp+' · '+worst.route):'none', worst&&worst.dpod<-0.05?'risk':'ok')
+    ].join('');
+  } else {
+    const scoredC=all.filter(c=>c.podpct!==null);
+    const atRisk=scoredC.filter(c=>c.podpct<g.r).length;
+    kbox.innerHTML=[
+      kpi('Couriers', all.length,'', 'in this view',''),
+      kpi('At risk', atRisk,'', 'below '+g.r+'% POD', atRisk?'risk':'ok'),
+      kpi('Comparison', STORAGE_OK?'Pending':'Off','', STORAGE_OK?'paste again to compare':'storage blocked', STORAGE_OK?'warn':'risk')
+    ].join('');
+  }
+  // filter
+  let list=all;
+  if(COURIER_PREV){
+    if(trackChange==='down') list=list.filter(c=>c.dpod!==null&&c.dpod<-0.05);
+    else if(trackChange==='up') list=list.filter(c=>c.dpod!==null&&c.dpod>0.05);
+    else if(trackChange==='new') list=list.filter(c=>c.isNew);
+  }
+  const q=trackSearch.trim().toLowerCase();
+  if(q) list=list.filter(c=>(c.emp||'').toLowerCase().includes(q)||(c.route||'').toLowerCase().includes(q)||shortV(c.isp||'').toLowerCase().includes(q)||(c.station||'').toLowerCase().includes(q));
+  // sort: biggest drop first, then by POD% asc; new/no-delta last
+  list.sort((a,b)=>{
+    if(a.dpod===null&&b.dpod===null) return (a.podpct??999)-(b.podpct??999);
+    if(a.dpod===null) return 1; if(b.dpod===null) return -1;
+    return a.dpod-b.dpod;
+  });
+  document.querySelectorAll('#trackChangeSw button').forEach(x=>x.classList.toggle('on',(x.dataset.ch||'')===trackChange));
+  document.getElementById('trackCount').textContent=list.length+' courier'+(list.length===1?'':'s');
+  wrap.innerHTML=trackTableHTML(list,g);
+}
+async function downloadTrack(){
+  if(!ROWS.length){ alert('No data to export. Paste a Spanel export first.'); return; }
+  const g=tgt();
+  let list=trackData();
+  if(COURIER_PREV){
+    if(trackChange==='down') list=list.filter(c=>c.dpod!==null&&c.dpod<-0.05);
+    else if(trackChange==='up') list=list.filter(c=>c.dpod!==null&&c.dpod>0.05);
+    else if(trackChange==='new') list=list.filter(c=>c.isNew);
+  }
+  const q=trackSearch.trim().toLowerCase();
+  if(q) list=list.filter(c=>(c.emp||'').toLowerCase().includes(q)||(c.route||'').toLowerCase().includes(q)||shortV(c.isp||'').toLowerCase().includes(q)||(c.station||'').toLowerCase().includes(q));
+  list.sort((a,b)=>{ if(a.dpod===null&&b.dpod===null) return (a.podpct??999)-(b.podpct??999); if(a.dpod===null) return 1; if(b.dpod===null) return -1; return a.dpod-b.dpod; });
+  const cmp=COURIER_PREV?('vs previous paste'+(PREV_STAMP?(' at '+hhmm(PREV_STAMP)):'')):'no comparison baseline yet';
+  const wrap=document.createElement('div');
+  wrap.className='export-sheet';
+  wrap.style.cssText='position:fixed;left:-20000px;top:0;width:1200px;background:#fff;padding:24px';
+  wrap.innerHTML='<div class="export-hd"><h2>'+(SEG==='B2C'?'B2C':'B2B')+' courier tracking</h2><span>'+trackScope()+' · '+cmp+' · '+nowStamp()+'</span></div>'+
+    '<div class="card"><div class="scroll">'+trackTableHTML(list,g)+'</div></div>';
+  document.body.appendChild(wrap); void wrap.offsetHeight;
+  try{ wrap.querySelectorAll('.scroll').forEach(s=>s.style.overflow='visible'); await snapNode(wrap,'Courier_tracking_'+SEG+'_'+dstamp()); }
+  catch(err){ alert('Export failed: '+err.message); }
+  finally{ document.body.removeChild(wrap); }
+}
+
 function renderTab(){
   if(TAB==='summary') renderSummary();
   else if(TAB==='overview'){ renderKPIs(); renderCharts(); renderVendorHeatmap(); renderAvgOfdHeatmap(); renderOverviewStations(); }
   else if(TAB==='riyadh') renderRiyadh();
   else if(TAB==='stations') renderStations();
   else if(TAB==='routes') renderRoutes();
+  else if(TAB==='track') renderTrack();
   else if(TAB==='low') renderLow();
   else if(TAB==='util') renderUtil();
   else if(TAB==='delayed') renderDelayed();
@@ -2347,7 +2529,7 @@ function renderTab(){
   else if(TAB==='calc') renderCalc();
 }
 function renderAll(resetFilters){
-  if(resetFilters){ ['lowStn','delayStn','utilStn','routeStn'].forEach(id=>{const s=document.getElementById(id); if(s) s.dataset.filled='';}); Object.values(VMSEL).forEach(m=>m.set.clear()); courVendCollapsed.clear(); routeOpen.clear(); routeExpandAll=false; routeStatus=''; routeSearch=''; routeSortKey='podpct'; routeSortDir=1; lowGroupBy='station'; }
+  if(resetFilters){ ['lowStn','delayStn','utilStn','routeStn'].forEach(id=>{const s=document.getElementById(id); if(s) s.dataset.filled='';}); Object.values(VMSEL).forEach(m=>m.set.clear()); courVendCollapsed.clear(); routeOpen.clear(); routeExpandAll=false; routeStatus=''; routeSearch=''; routeSortKey='podpct'; routeSortDir=1; lowGroupBy='station'; trackChange=''; trackSearch=''; }
   updatePills(); renderTab();
   const total=ROWS.length, exc=ROWS.filter(r=>r.excluded).length;
   document.getElementById('meta').innerHTML='<span class="num">'+total+'</span> couriers &middot; <span class="num">'+ROWS.filter(r=>r.seg==='B2C'&&!r.excluded).length+'</span> B2C / <span class="num">'+ROWS.filter(r=>r.seg==='B2B'&&!r.excluded).length+'</span> B2B'+(exc?' &middot; <span class="num">'+exc+'</span> excluded':'');
@@ -2419,7 +2601,7 @@ document.getElementById('fileInput').addEventListener('change',ev=>{
         });
       }
       if(raw.length===0){ alert('No data rows found under the headers.'); return; }
-      loadRows(raw); openStations={}; renderAll(true);
+      loadRows(raw); onDataPasted(); openStations={}; renderAll(true);
       const unknown=[...new Set(ROWS.filter(r=>!r.known).map(r=>r.prefix))];
       toast('Loaded '+ROWS.length+' couriers'+(unknown.length?' &middot; unknown prefixes: '+unknown.join(', '):''));
     }catch(err){ alert('Import failed: '+err.message); }
@@ -2459,7 +2641,7 @@ document.getElementById('pasteLoad').onclick=()=>{
   if(!res){ msg.textContent='Nothing to load.'; return; }
   if(res.error){ msg.textContent=res.error; return; }
   if(!res.raw.length){ msg.textContent='No data rows found under the header.'; return; }
-  loadRows(res.raw); openStations={}; closePaste(); renderAll(true);
+  loadRows(res.raw); onDataPasted(); openStations={}; closePaste(); renderAll(true);
   const unknown=[...new Set(ROWS.filter(r=>!r.known).map(r=>r.prefix))];
   toast('Loaded '+ROWS.length+' couriers'+(unknown.length?' &middot; unknown prefixes: '+unknown.join(', '):''));
 };
@@ -2476,6 +2658,12 @@ document.getElementById('routeExpandBtn').onclick=()=>{ routeExpandAll=!routeExp
   if(sw) sw.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; routeStatus=b.dataset.st||''; renderRoutes(); });
   const gb=document.getElementById('lowGroupSw');
   if(gb) gb.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; lowGroupBy=b.dataset.gb||'station'; renderLow(); });
+  const tsi=document.getElementById('trackSearch');
+  if(tsi) tsi.addEventListener('input',()=>{ trackSearch=tsi.value; renderTrack(); });
+  const tsw=document.getElementById('trackChangeSw');
+  if(tsw) tsw.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; trackChange=b.dataset.ch||''; renderTrack(); });
+  const trb=document.getElementById('trackReset'); if(trb) trb.onclick=resetTrack;
+  const tdl=document.getElementById('dlTrack'); if(tdl) tdl.onclick=downloadTrack;
 })();
 document.getElementById('dlOverview').onclick=downloadOverview;
 document.getElementById('dlRiyadh').onclick=downloadRiyadh;
