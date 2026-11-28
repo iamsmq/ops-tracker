@@ -517,6 +517,7 @@ select,input[type=number]{font-family:inherit;font-size:13px;border:1px solid va
       <div><h3 id="trackTitle"></h3><div class="desc" id="trackDesc">Each courier vs the previous paste today. Resets at the start of a new day.</div></div>
       <div class="filterbar" style="margin-left:auto;flex-wrap:wrap;gap:8px">
         <input type="search" id="trackSearch" class="route-search" placeholder="Find courier / route…" autocomplete="off">
+        <label class="eyebrow">Station</label><select id="trackStn"></select>
         <label class="eyebrow">Change</label>
         <div class="segswitch" id="trackChangeSw">
           <button data-ch="" class="on">All</button>
@@ -2441,7 +2442,15 @@ function renderTrack(){
   if(!ROWS.length){ kbox.innerHTML=''; document.getElementById('trackCount').textContent=''; wrap.innerHTML='<div class="empty">No data loaded. Paste a Spanel export to start tracking.</div>'; return; }
   buildVMsel('trackVendMs',renderTrack, vlistOrder(scored().map(r=>r.isp)));
   const g=tgt();
-  const all=trackData();
+  let all=trackData();
+  // station filter (rebuilt each render, value preserved)
+  const stnSel=document.getElementById('trackStn');
+  const cur=stnSel.value||'All stations';
+  const stnList=[...new Set(all.map(c=>c.station))].sort();
+  stnSel.innerHTML=['All stations',...stnList].map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
+  stnSel.onchange=renderTrack;
+  const stnF=(stnSel.value&&stnSel.value!=='All stations')?stnSel.value:'';
+  if(stnF) all=all.filter(c=>c.station===stnF);
   // description / comparison state
   if(!STORAGE_OK) descEl.textContent='This browser blocks local storage, so the comparison to the last paste is unavailable. Current numbers still show.';
   else if(!COURIER_PREV) descEl.textContent='First paste today — no earlier paste to compare against yet. Paste again later to see each courier’s change. Resets at the start of a new day.';
@@ -2494,6 +2503,9 @@ async function downloadTrack(){
   if(!ROWS.length){ alert('No data to export. Paste a Spanel export first.'); return; }
   const g=tgt();
   let list=trackData();
+  const stnSel=document.getElementById('trackStn');
+  const stnF=(stnSel&&stnSel.value&&stnSel.value!=='All stations')?stnSel.value:'';
+  if(stnF) list=list.filter(c=>c.station===stnF);
   if(COURIER_PREV){
     if(trackChange==='down') list=list.filter(c=>c.dpod!==null&&c.dpod<-0.05);
     else if(trackChange==='up') list=list.filter(c=>c.dpod!==null&&c.dpod>0.05);
