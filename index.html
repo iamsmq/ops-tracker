@@ -458,6 +458,10 @@ select,input[type=number]{font-family:inherit;font-size:13px;border:1px solid va
       <div class="hd"><h3 id="loadTitle">Load split by station</h3><span class="note" id="loadNote">share of total OFD</span></div>
       <div class="bd"><div class="chartbox" id="loadBox"><canvas id="loadChart"></canvas></div></div>
     </div>
+    <div class="card" style="margin-bottom:18px" id="classLoadCard">
+      <div class="hd"><h3 id="classLoadTitle">Load split by cost class</h3><span class="note">SMSA direct &middot; PPH consolidated &middot; all other vendors as PPP</span></div>
+      <div class="bd"><div class="chartbox" style="height:300px"><canvas id="classLoadChart"></canvas></div></div>
+    </div>
     <div class="card" style="margin-bottom:18px">
       <div class="hd"><h3 id="ovStnTitle">Station performance</h3><span class="note">worst POD % first &middot; click a row to open it in the Stations tab</span></div>
       <div class="scroll"><table id="ovStnTable" class="mini"></table></div>
@@ -957,7 +961,7 @@ function kpi(lab,val,unit,sub,cls){
 }
 
 /* ---------- charts ---------- */
-const CANVAS={stn:'stnChart',status:'statusChart',vend:'vendChart',third:'thirdChart',load:'loadChart',avgVend:'avgVendChart',avgLoc:'avgLocChart',ryPod:'ryPodChart',ryVend:'ryVendChart',routePod:'routePodChart',sumStn:'sumStnChart',sumVend:'sumVendChart'};
+const CANVAS={stn:'stnChart',status:'statusChart',vend:'vendChart',third:'thirdChart',load:'loadChart',avgVend:'avgVendChart',avgLoc:'avgLocChart',ryPod:'ryPodChart',ryVend:'ryVendChart',routePod:'routePodChart',sumStn:'sumStnChart',sumVend:'sumVendChart',classLoad:'classLoadChart'};
 function destroy(id){
   if(charts[id]){ try{charts[id].destroy();}catch(e){} delete charts[id]; }
   const ex = (typeof Chart!=='undefined' && Chart.getChart) ? Chart.getChart(CANVAS[id]) : null;
@@ -1092,6 +1096,32 @@ function renderCharts(){
       scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:40,minRotation:40}},
         y:{beginAtZero:true,grid:{color:'#eef2f6'},title:{display:true,text:'Avg OFD',font:{size:10}},ticks:{font:{size:10}}}}}
   });
+
+  // load split by cost class: SMSA (direct) / PPH (consolidated) / PPP (all other vendors)
+  destroy('classLoad');
+  document.getElementById('classLoadTitle').textContent=(SEG==='B2C'?'B2C':'B2B')+' load split by cost class';
+  const clOfd={SMSA:0,PPH:0,PPP:0}, clCrr={SMSA:new Set(),PPH:new Set(),PPP:new Set()};
+  scored().forEach(r=>{ const c=costClass(r.isp); clOfd[c]+=r.ofd||0; if(r.emp) clCrr[c].add(r.emp); });
+  const clOrder=['SMSA','PPH','PPP'].filter(c=>clOfd[c]>0);
+  const clTot=clOrder.reduce((a,c)=>a+clOfd[c],0);
+  const CLCOL={SMSA:'#0a5bd3',PPH:'#6d28d9',PPP:'#f59e0b'};
+  const card=document.getElementById('classLoadCard');
+  if(!clOrder.length){ if(card) card.style.display='none'; }
+  else if(typeof Chart!=='undefined'){
+    if(card) card.style.display='';
+    try{
+      charts.classLoad=new Chart(document.getElementById('classLoadChart'),{
+        type:'doughnut',
+        data:{labels:clOrder,datasets:[{data:clOrder.map(c=>clOfd[c]),backgroundColor:clOrder.map(c=>CLCOL[c]),borderColor:'#fff',borderWidth:2,
+          crr:clOrder.map(c=>clCrr[c].size)}]},
+        options:{maintainAspectRatio:false,cutout:'58%',layout:{padding:{top:8,bottom:8}},
+          plugins:{legend:{display:true,position:'right',labels:{boxWidth:12,usePointStyle:true,font:{size:12},
+            generateLabels:ch=>{ const ds=ch.data.datasets[0]; return ch.data.labels.map((l,i)=>({text:l+'  '+ds.data[i]+' OFD ('+(clTot?Math.round(ds.data[i]/clTot*100):0)+'%)',fillStyle:ds.backgroundColor[i],strokeStyle:ds.backgroundColor[i],pointStyle:'circle',index:i})); }}},
+            tooltip:{callbacks:{label:c=>{ const ds=c.dataset; return c.label+': '+ds.data[c.dataIndex]+' OFD · '+ds.crr[c.dataIndex]+' couriers ('+(clTot?Math.round(ds.data[c.dataIndex]/clTot*100):0)+'%)'; }}},
+            datalabels:{color:'#fff',font:{size:13,weight:'700'},formatter:(v)=>clTot?Math.round(v/clTot*100)+'%':''}}}
+      });
+    }catch(e){ if(card) card.style.display='none'; }
+  } else if(card){ card.style.display='none'; }
 }
 function renderVendorHeatmap(){
   const t=document.getElementById('vendHeatTable'); if(!t) return;
