@@ -462,6 +462,10 @@ select,input[type=number]{font-family:inherit;font-size:13px;border:1px solid va
       <div class="hd"><h3 id="classLoadTitle">Load split by cost class</h3><span class="note">SMSA direct &middot; PPH consolidated &middot; all other vendors as PPP</span></div>
       <div class="bd"><div class="chartbox" style="height:300px"><canvas id="classLoadChart"></canvas></div></div>
     </div>
+    <div class="card" style="margin-bottom:18px" id="classBarCard">
+      <div class="hd"><h3 id="classBarTitle">Load split by class per station</h3><span class="note">PPH (incl. SMSA) vs PPP &middot; share of each station OFD</span></div>
+      <div class="bd"><div class="chartbox" id="classBarBox"><canvas id="classLoadBarChart"></canvas></div></div>
+    </div>
     <div class="card" style="margin-bottom:18px">
       <div class="hd"><h3 id="ovStnTitle">Station performance</h3><span class="note">worst POD % first &middot; click a row to open it in the Stations tab</span></div>
       <div class="scroll"><table id="ovStnTable" class="mini"></table></div>
@@ -961,7 +965,7 @@ function kpi(lab,val,unit,sub,cls){
 }
 
 /* ---------- charts ---------- */
-const CANVAS={stn:'stnChart',status:'statusChart',vend:'vendChart',third:'thirdChart',load:'loadChart',avgVend:'avgVendChart',avgLoc:'avgLocChart',ryPod:'ryPodChart',ryVend:'ryVendChart',routePod:'routePodChart',sumStn:'sumStnChart',sumVend:'sumVendChart',classLoad:'classLoadChart'};
+const CANVAS={stn:'stnChart',status:'statusChart',vend:'vendChart',third:'thirdChart',load:'loadChart',avgVend:'avgVendChart',avgLoc:'avgLocChart',ryPod:'ryPodChart',ryVend:'ryVendChart',routePod:'routePodChart',sumStn:'sumStnChart',sumVend:'sumVendChart',classLoad:'classLoadChart',classLoadBar:'classLoadBarChart'};
 function destroy(id){
   if(charts[id]){ try{charts[id].destroy();}catch(e){} delete charts[id]; }
   const ex = (typeof Chart!=='undefined' && Chart.getChart) ? Chart.getChart(CANVAS[id]) : null;
@@ -1122,6 +1126,41 @@ function renderCharts(){
       });
     }catch(e){ if(card) card.style.display='none'; }
   } else if(card){ card.style.display='none'; }
+
+  // load split by class per station: PPH (incl. SMSA) vs PPP, share of each station OFD
+  destroy('classLoadBar');
+  document.getElementById('classBarTitle').textContent=(SEG==='B2C'?'B2C':'B2B')+' load split by class per station';
+  const classLoadOf=isp=>(isp==='SMSA'||/PPH/i.test(isp))?'PPH':'PPP';
+  const byStnCls={};
+  scored().forEach(r=>{ const k=r.station; if(!byStnCls[k])byStnCls[k]={PPH:{ofd:0,crr:new Set()},PPP:{ofd:0,crr:new Set()}};
+    const cl=classLoadOf(r.isp); byStnCls[k][cl].ofd+=r.ofd||0; if(r.emp) byStnCls[k][cl].crr.add(r.emp); });
+  const cbStns=[...stns].filter(s=>s.ofd>0).map(s=>s.station);
+  const CBCOL={PPH:'#6d28d9',PPP:'#f59e0b'};
+  const cbds=['PPH','PPP'].map(cl=>{
+    const ofdArr=cbStns.map(st=>byStnCls[st]?byStnCls[st][cl].ofd:0);
+    const crrArr=cbStns.map(st=>byStnCls[st]?byStnCls[st][cl].crr.size:0);
+    const shareArr=cbStns.map((st,i)=>{ const tot=byStnCls[st]?(byStnCls[st].PPH.ofd+byStnCls[st].PPP.ofd):0; return tot>0?ofdArr[i]/tot*100:0; });
+    return {label:cl,data:shareArr,ofd:ofdArr,crr:crrArr,backgroundColor:CBCOL[cl],stack:'cls',borderWidth:0,maxBarThickness:34};
+  });
+  const cbCard=document.getElementById('classBarCard');
+  if(!cbStns.length){ if(cbCard) cbCard.style.display='none'; }
+  else if(typeof Chart!=='undefined'){
+    if(cbCard) cbCard.style.display='';
+    document.getElementById('classBarBox').style.height=Math.max(190,cbStns.length*42+64)+'px';
+    try{
+      charts.classLoadBar=new Chart(document.getElementById('classLoadBarChart'),{
+        type:'bar',
+        data:{labels:cbStns,datasets:cbds},
+        options:{indexAxis:'y',maintainAspectRatio:false,
+          plugins:{legend:{display:true,position:'top',align:'start',labels:{boxWidth:11,font:{size:10.5},usePointStyle:true}},
+            tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.dataset.ofd[c.dataIndex]+' OFD · '+c.dataset.crr[c.dataIndex]+' couriers ('+Math.round(c.parsed.x)+'%)'}},
+            datalabels:{display:c=>c.dataset.data[c.dataIndex]>=9,color:'#fff',font:{size:9,weight:'700'},
+              formatter:(v,c)=>{ const n=c.dataset.crr[c.dataIndex]; return Math.round(v)+'%'+(n?' · '+n+'c':''); }}},
+          scales:{x:{stacked:true,min:0,max:100,grid:{color:'#eef2f6'},title:{display:true,text:'% of station OFD',font:{size:10}},ticks:{font:{size:10},callback:v=>v+'%'}},
+            y:{stacked:true,grid:{display:false},ticks:{font:{size:11}}}}}
+      });
+    }catch(e){ if(cbCard) cbCard.style.display='none'; }
+  } else if(cbCard){ cbCard.style.display='none'; }
 }
 function renderVendorHeatmap(){
   const t=document.getElementById('vendHeatTable'); if(!t) return;
