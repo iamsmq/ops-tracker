@@ -396,6 +396,7 @@ body.debrief-active #masterDebrief{display:block}
   <button data-tab="summary" class="on">Summary</button>
   <button data-tab="overview">Overview</button>
   <button data-tab="riyadh">Riyadh B2C</button>
+  <button data-tab="mdc">MDC</button>
   <button data-tab="stations">Stations</button>
   <button data-tab="routes">Routes</button>
   <button data-tab="track">Tracking</button>
@@ -506,6 +507,18 @@ body.debrief-active #masterDebrief{display:block}
       </div>
     </div>
     <div id="riyadhSheet"></div>
+  </div>
+
+  <!-- RIYADH MDC -->
+  <div class="view" data-view="mdc">
+    <div class="stntoolbar no-snap">
+      <div><h3>Riyadh MDC performance</h3><div class="desc">PPH and SMSA couriers grouped by their route’s MDC. All PPP couriers roll up to MDC-01 (RUH Station). Always Riyadh B2C.</div></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <label class="eyebrow">Vendor</label><div class="msel" id="mdcVendMs"></div>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlMDC_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlMDC_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlMDC" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
+      </div>
+    </div>
+    <div id="mdcSheet"></div>
   </div>
 
   <!-- STATIONS -->
@@ -756,6 +769,11 @@ const PREFIX_CITY = {
 const SR_PREFIXES = new Set(['KMX','KMT','GIX','GIZ','EAX','EAM','MYX','MYL','WAX','WAE','BHX','BSH','ANX','ANS']);
 const ER_PREFIXES = new Set(['DMX','HOX','JBX','HBX']);
 const ROOF_SCANS = 'Under the Roof Scans';
+const ROUTE_MDC={"RUX112N": "MDC-01", "RUX113A": "MDC-01", "RUX113B": "MDC-01", "RUX114A": "MDC-01", "RUX114B": "MDC-01", "RUX115F": "MDC-01", "RUX115S": "MDC-01", "RUX042": "MDC-02", "RUX112S": "MDC-02", "RUX121I": "MDC-02", "RUX121M": "MDC-02", "RUX147B": "MDC-02", "RUX136M": "MDC-03", "RUX142U": "MDC-03", "RUX145A": "MDC-03", "RUX145B": "MDC-03", "RUX146A": "MDC-03", "RUX146B": "MDC-03", "RUX147A": "MDC-03", "RUX148M": "MDC-04", "RUX148S": "MDC-04", "RUX149B": "MDC-04", "RUX149U": "MDC-04", "RUX150B": "MDC-04", "RUX150S": "MDC-04", "RUX326A": "MDC-05", "RUX326B": "MDC-05", "RUX327A": "MDC-05", "RUX327B": "MDC-05", "RUX328A": "MDC-05", "RUX328B": "MDC-05", "RUX338B": "MDC-05", "RUX353": "MDC-05", "RUX335A": "MDC-06", "RUX335B": "MDC-06", "RUX336A": "MDC-06", "RUX336B": "MDC-06", "RUX337A": "MDC-06", "RUX337B": "MDC-06", "RUX338A": "MDC-06", "RUX340A": "MDC-06", "RUX340B": "MDC-06", "RUX449B": "MDC-06", "RUX311": "MDC-07", "RUX349A": "MDC-07", "RUX349B": "MDC-07", "RUX350A": "MDC-07", "RUX350B": "MDC-07", "RUX351A": "MDC-07", "RUX351B": "MDC-07", "RUX354A": "MDC-07", "RUX354B": "MDC-07", "RUX354C": "MDC-07", "RUX334E": "MDC-08", "RUX334W": "MDC-08", "RUX339A": "MDC-08", "RUX339B": "MDC-08", "RUX446A": "MDC-08", "RUX446B": "MDC-08", "RUX447": "MDC-08", "RUX448N": "MDC-08", "RUX448S": "MDC-08", "RUX449A": "MDC-08", "RUX450": "MDC-08", "RUX426A": "MDC-09", "RUX426B": "MDC-09", "RUX427A": "MDC-09", "RUX427B": "MDC-09", "RUX428A": "MDC-09", "RUX428B": "MDC-09", "RUX431A": "MDC-09", "RUX431B": "MDC-09", "RUX439A": "MDC-09", "RUX439B": "MDC-09", "RUX041": "MDC-10", "RUX254": "MDC-10", "RUX255": "MDC-10", "RUX255A": "MDC-10", "RUX255B": "MDC-10", "RUX255C": "MDC-10", "RUX429A": "MDC-10", "RUX429B": "MDC-10", "RUX430A": "MDC-10", "RUX430B": "MDC-10", "RUX432A": "MDC-10", "RUX432B": "MDC-10", "KAFD": "MDC-11", "RUX244": "MDC-11", "RUX245": "MDC-11", "RUX246G": "MDC-11", "RUX246S": "MDC-11", "RUX247": "MDC-11", "RUX248": "MDC-11", "RUX249A": "MDC-11", "RUX249B": "MDC-11", "RUX250": "MDC-11", "RUX251A": "MDC-11", "RUX251B": "MDC-11", "RUX256": "MDC-11", "RUX257": "MDC-11", "RUX216A": "MDC-12", "RUX216B": "MDC-12", "RUX217A": "MDC-12", "RUX217B": "MDC-12", "RUX218A": "MDC-12", "RUX218B": "MDC-12", "RUX230": "MDC-12", "RUX231": "MDC-12", "RUX236M": "MDC-13", "RUX236R": "MDC-13", "RUX237A": "MDC-13", "RUX237B": "MDC-13", "RUX238A": "MDC-13", "RUX238B": "MDC-13", "RUX239A": "MDC-13", "RUX239B": "MDC-13", "RUX999": "MDC-13", "RUX119A": "MDC-14", "RUX119B": "MDC-14", "RUX120B": "MDC-14", "RUX219A": "MDC-14", "RUX219B": "MDC-14", "RUX220A": "MDC-14", "RUX220B": "MDC-14", "RUX239C": "MDC-14", "RUX210": "MDC-15", "RUX211": "MDC-15", "RUX212A": "MDC-15", "RUX212R": "MDC-15", "RUX213": "MDC-15", "RUX214": "MDC-15", "RUX215": "MDC-15", "RUX233K": "MDC-15", "RUX233N": "MDC-15", "RUX110B": "MDC-16", "RUX110S": "MDC-16", "RUX111M": "MDC-16", "RUX111N": "MDC-16", "RUX117A": "MDC-16", "RUX117B": "MDC-16", "RUX118A": "MDC-16", "RUX118B": "MDC-16", "RUX120A": "MDC-14", "RUX122A": "MDC-16", "RUX122B": "MDC-16", "RUX123A": "MDC-16", "RUX123B": "MDC-16", "RUX135": "MDC-17", "RUX136O": "MDC-17", "RUX138M": "MDC-17", "RUX141A": "MDC-17", "RUX141B": "MDC-17", "RUX142D": "MDC-17", "RUX329B": "MDC-17", "RUX329A": "MDC-18", "RUX416": "MDC-18", "RUX417A": "MDC-18", "RUX417B": "MDC-18", "RUX418A": "MDC-18", "RUX418B": "MDC-18", "RUX419A": "MDC-18", "RUX419B": "MDC-18", "RUX420A": "MDC-18", "RUX420B": "MDC-18", "RUX222O": "MDC-19", "RUX222S": "MDC-19", "RUX223O": "MDC-19", "RUX223S": "MDC-19", "RUX225A": "MDC-19", "RUX225B": "MDC-19", "RUX226S": "MDC-19", "RUX226W": "MDC-19", "RUX224A": "MDC-20", "RUX224B": "MDC-20", "RUX227M": "MDC-20", "RUX227N": "MDC-20", "RUX228A": "MDC-20", "RUX228B": "MDC-20", "RUX229K": "MDC-20", "RUX229M": "MDC-20", "RUX232J": "MDC-20", "RUX232M": "MDC-20", "RUX235A": "MDC-20", "RUX235B": "MDC-20", "RUX134R": "MDC-21", "RUX134S": "MDC-21", "RUX137J": "MDC-21", "RUX137R": "MDC-21", "RUX138W": "MDC-21", "RUX221": "MDC-21"};
+const MDC_NAME={"MDC-01": "RUH Station", "MDC-02": "KSA 41214 - RUH Iskan-2 Samh Malik St. (Kharj Rd.)", "MDC-03": "KSA 41118 - RUH Aziziyah Southern Ring Rd.", "MDC-04": "KSA 41238 - RUH Masani Haraj Bin Qasim", "MDC-05": "KSA 41112 - RUH Sultanah Swaidi St.", "MDC-06": "KSA 41119 - RUH Badi'ah Madinah Rd. (Exit-28)", "MDC-07": "KSA 41206 - RUH Nimar Najm Ad Din Al Ayyubi Rd.", "MDC-08": "KSA 41177 - RUH Dhahrat Laban Taif St. (Mega)", "MDC-09": "KSA 41135 - RUH Hitin Pr Mohd bn Salman A Aziz Rd.", "MDC-10": "KSA 41201 - RUH Aarid Kawther St.", "MDC-11": "KSA 41152 - RUH Ghadir King Abdulaziz Rd.(Exit-5)", "MDC-12": "KSA 41148 - RUH Ishbiliya Imam Abdulah Bn Saud Rd.", "MDC-13": "KSA 41188 - RUH Munsiyah As Sahaba Rd.(Mega)", "MDC-14": "KSA 41239 - RUH Maizilah Janadriyah Branch Rd.", "MDC-15": "KSA 41145 - RUH Nahdah Pr Bandar Ibn Abdulaziz St.", "MDC-16": "KSA 41130 - RUH Nasim Saad Abi Waqas St. (Arbain)", "MDC-17": "KSA 41113 - RUH Marqab Ghurabi St.", "MDC-18": "KSA 41190 - RUH Umm Al Hamam Main Rd.", "MDC-19": "KSA 41128 - RUH Olaya Uruba Rd.", "MDC-20": "KSA 41165 - RUH Masif Abu Bakr Siddiq Rd. (Exit-6)", "MDC-21": "KSA 41111 - RUH Rabwah Ahsa St."};
+function normRoute(r){ return (r==null?'':r).toString().toUpperCase().replace(/\s+/g,''); }
+function mdcOf(route){ return ROUTE_MDC[normRoute(route)]||null; }
+function mdcNum(m){ const x=/MDC-(\d+)/.exec(m||''); return x?+x[1]:999; }
 function regionOf(prefix){ return SR_PREFIXES.has(prefix) ? 'SR' : (ER_PREFIXES.has(prefix) ? 'ER' : 'CR'); }
 const OFD_DEFAULT_VENDORS = ['SMSA','Mutairi PPH','Core Support PPH'];
 // Canonical city order per region (used for stable ordering; others appended alphabetically)
@@ -905,11 +923,12 @@ function deriveRow(r){
     podpct: pct(r.PODpct), puppct: pct(r.PUPpct), pinpct: pct(r.PINpct),
     sf: parseSF(r.SF), conflict,
     firstPodMin: parseMins(r.FirstPOD), started:(r.Started||'').toString(),
-    excluded: EXCLUDED.has(emp)
+    excluded: EXCLUDED.has(emp) || isInhouse(emp)
   };
 }
 function loadRows(raw){ ROWS = raw.map(deriveRow).filter(r=>r.route); applyExclusions(); }
-function applyExclusions(){ ROWS.forEach(r=>r.excluded=EXCLUDED.has(r.emp)); }
+function isInhouse(e){ return /^8\d{6}$/.test((e==null?'':e).toString().trim()); }
+function applyExclusions(){ ROWS.forEach(r=>r.excluded=EXCLUDED.has(r.emp)||isInhouse(r.emp)); }
 
 /* ---------- status ---------- */
 function podStatus(v,t,r){ if(v===null) return 'idle'; if(v>=t) return 'ok'; if(v>=r) return 'warn'; return 'risk'; }
@@ -991,7 +1010,7 @@ function kpi(lab,val,unit,sub,cls){
 }
 
 /* ---------- charts ---------- */
-const CANVAS={stn:'stnChart',status:'statusChart',vend:'vendChart',third:'thirdChart',load:'loadChart',avgVend:'avgVendChart',avgLoc:'avgLocChart',ryPod:'ryPodChart',ryVend:'ryVendChart',routePod:'routePodChart',sumStn:'sumStnChart',sumVend:'sumVendChart',classLoad:'classLoadChart',classLoadBar:'classLoadBarChart'};
+const CANVAS={stn:'stnChart',status:'statusChart',vend:'vendChart',third:'thirdChart',load:'loadChart',avgVend:'avgVendChart',avgLoc:'avgLocChart',ryPod:'ryPodChart',ryVend:'ryVendChart',routePod:'routePodChart',mdcPod:'mdcPodChart',sumStn:'sumStnChart',sumVend:'sumVendChart',classLoad:'classLoadChart',classLoadBar:'classLoadBarChart'};
 function destroy(id){
   if(charts[id]){ try{charts[id].destroy();}catch(e){} delete charts[id]; }
   const ex = (typeof Chart!=='undefined' && Chart.getChart) ? Chart.getChart(CANVAS[id]) : null;
@@ -2621,10 +2640,91 @@ async function downloadTrack(){
   finally{ document.body.removeChild(wrap); }
 }
 
+
+/* ---------- Riyadh MDC view ---------- */
+function mdcAggList(){
+  return riyadhScoped(function(){
+    const g=tgt(); const vsel=mselSet('mdcVendMs');
+    let rows=scored(); if(vsel.size) rows=rows.filter(r=>vsel.has(r.isp));
+    const agg={};
+    function bk(m){ if(!agg[m]) agg[m]={mdc:m,name:(m==='Unassigned'?'Unassigned PPH routes':(MDC_NAME[m]||m)),pph:new Set(),ppp:new Set(),ofd:0,pod:0,sfSum:0,sfN:0,asg:0,pend:0,risk:0}; return agg[m]; }
+    rows.forEach(function(r){ const cls=costClass(r.isp);
+      let m; if(cls==='PPP') m='MDC-01'; else { m=mdcOf(r.route)||'Unassigned'; }
+      const o=bk(m); if(cls==='PPP'){ if(r.emp)o.ppp.add(r.emp); } else { if(r.emp)o.pph.add(r.emp); }
+      o.ofd+=r.ofd||0; o.pod+=r.pod||0; if(r.sf!==null){o.sfSum+=r.sf;o.sfN++;} if(r.assigned>0){o.asg+=r.assigned;o.pend+=r.pendingPUP||0;}
+      if(r.podpct!==null&&r.podpct<g.r)o.risk++;
+    });
+    const list=Object.values(agg).map(function(o){ o.crr=o.pph.size+o.ppp.size; o.podpct=o.ofd>0?o.pod/o.ofd*100:null; o.sf=o.sfN?o.sfSum/o.sfN:null; o.c2b=o.asg>0?(o.asg-o.pend)/o.asg*100:null; o.avg=o.crr?o.ofd/o.crr:0; return o; });
+    list.sort(function(a,b){ return mdcNum(a.mdc)-mdcNum(b.mdc); });
+    const tot={pph:list.reduce((a,o)=>a+o.pph.size,0),ppp:list.reduce((a,o)=>a+o.ppp.size,0),ofd:list.reduce((a,o)=>a+o.ofd,0),pod:list.reduce((a,o)=>a+o.pod,0),risk:list.reduce((a,o)=>a+o.risk,0)};
+    tot.crr=tot.pph+tot.ppp; tot.podpct=tot.ofd>0?tot.pod/tot.ofd*100:null; tot.avg=tot.crr?tot.ofd/tot.crr:0;
+    return {list:list,g:g,tot:tot};
+  });
+}
+function renderMDC(){
+  const el=document.getElementById('mdcSheet');
+  if(!ROWS.length){ el.innerHTML='<div class="empty">No data loaded. Paste a Spanel export to populate the MDC view.</div>'; destroy('mdcPod'); return; }
+  buildVMsel('mdcVendMs',renderMDC, vlistOrder(riyadhScoped(function(){return scored().map(r=>r.isp);})));
+  const d=mdcAggList(), list=d.list, g=d.g, tot=d.tot;
+  if(!list.length){ el.innerHTML='<div class="empty">No Riyadh couriers in scope.</div>'; destroy('mdcPod'); return; }
+  const on=list.filter(s=>s.podpct!==null&&s.podpct>=g.t).length;
+  const act=list.filter(s=>s.crr>0).length;
+  const kpis=[
+    kpi('MDCs active', act+' <small>/ '+Object.keys(MDC_NAME).length+'</small>','', 'with couriers today',''),
+    kpi('Weighted POD %', fmtPct(tot.podpct,1),'', 'target '+g.t+'%', clsFor(tot.podpct,g)),
+    kpi('PPH + SMSA', tot.pph,'', 'grouped by MDC',''),
+    kpi('PPP couriers', tot.ppp,'', 'all under MDC-01',''),
+    kpi('OFD &rarr; POD', tot.ofd+' &rarr; '+tot.pod,'', (tot.ofd-tot.pod)+' not delivered',''),
+    kpi('MDCs on target', on+' <small>/ '+list.length+'</small>','', 'at or above '+g.t+'%', on===list.length?'ok':(on>=list.length/2?'warn':'risk')),
+    kpi('Couriers at risk', tot.risk,'', 'below '+g.r+'% POD', tot.risk===0?'ok':(tot.risk<=5?'warn':'risk'))
+  ];
+  const rowsH=list.map(function(s){
+    const st=s.podpct===null?'idle':(s.podpct>=g.t?'ok':(s.podpct>=g.r?'warn':'risk'));
+    const stTxt=st==='ok'?'On target':(st==='warn'?'Below':(st==='risk'?'At risk':'No vol'));
+    const c2bc=s.c2b===null?'':(s.c2b>=T.b2c_c2b?'pod-ok':'pod-risk');
+    return '<tr><td class="l" style="font-weight:600">'+s.mdc+'</td><td class="l">'+s.name+'</td><td>'+s.pph.size+'</td><td>'+s.ppp.size+'</td><td>'+s.ofd+'</td><td>'+s.pod+'</td>'+
+      '<td class="'+(s.podpct===null?'':(s.podpct>=g.t?'pod-ok':(s.podpct>=g.r?'pod-warn':'pod-risk')))+'">'+fmtPct(s.podpct,1)+'</td><td>'+s.avg.toFixed(1)+'</td>'+
+      '<td class="'+c2bc+'">'+fmtPct(s.c2b,0)+'</td><td>'+fmtPct(s.sf,0)+'</td><td>'+(s.risk||'0')+'</td><td><span class="tag '+st+'">'+stTxt+'</span></td></tr>';
+  }).join('');
+  const table='<table class="rtbl"><thead><tr><th class="l">MDC</th><th class="l">Name</th><th>PPH</th><th>PPP</th><th>OFD</th><th>POD</th><th>POD%</th><th>Avg</th><th>C2B%</th><th>SF</th><th>Risk</th><th>Status</th></tr></thead><tbody>'+rowsH+
+    '<tr class="totrow"><td class="l">Total</td><td class="l"></td><td>'+tot.pph+'</td><td>'+tot.ppp+'</td><td>'+tot.ofd+'</td><td>'+tot.pod+'</td><td class="'+(tot.podpct===null?'':(tot.podpct>=g.t?'pod-ok':(tot.podpct>=g.r?'pod-warn':'pod-risk')))+'">'+fmtPct(tot.podpct,1)+'</td><td>'+tot.avg.toFixed(1)+'</td><td></td><td></td><td>'+tot.risk+'</td><td></td></tr></tbody></table>';
+  el.innerHTML='<div id="mdcSheetInner">'+
+    '<div class="export-hd" style="margin-bottom:14px"><h2>Riyadh MDC performance</h2><span>'+(mselSet('mdcVendMs').size?mselLabelText('mdcVendMs')+' &middot; ':'')+nowStamp()+'</span></div>'+
+    '<div class="kpis" style="margin-bottom:16px">'+kpis.join('')+'</div>'+
+    '<div class="card" style="margin-bottom:16px"><div class="hd"><h3>POD % by MDC</h3><span class="note">target '+g.t+'% &middot; risk below '+g.r+'%</span></div><div class="bd"><div class="chartbox" style="height:340px"><canvas id="mdcPodChart"></canvas></div></div></div>'+
+    '<div class="card"><div class="hd"><h3>Per-MDC breakdown</h3><span class="note">'+list.length+' MDCs &middot; PPH &amp; SMSA by route, PPP under MDC-01</span></div><div class="scroll">'+table+'</div></div>';
+  // chart
+  const withVol=list.filter(s=>s.podpct!==null);
+  if(withVol.length && typeof Chart!=='undefined'){
+    try{ destroy('mdcPod');
+      charts.mdcPod=new Chart(document.getElementById('mdcPodChart'),{
+        data:{labels:withVol.map(s=>s.mdc.replace('MDC-','')),datasets:[
+          {type:'bar',label:'POD %',data:withVol.map(s=>s.podpct),backgroundColor:withVol.map(s=>s.podpct>=g.t?STC.ok:(s.podpct>=g.r?STC.warn:STC.risk)),borderRadius:5,maxBarThickness:40,order:2},
+          {type:'line',label:'Target',data:withVol.map(()=>g.t),borderColor:STC.line,borderWidth:1.5,borderDash:[5,4],pointRadius:0,order:1}
+        ]},
+        options:baseOpts({yMax:110,yTitle:'POD %'})
+      });
+    }catch(e){ destroy('mdcPod'); }
+  } else destroy('mdcPod');
+}
+async function downloadMDC(){
+  if(!ROWS.length){ alert('No data to export.'); return; }
+  const el=document.getElementById('mdcSheet'); if(!el) return;
+  const hd=document.createElement('div'); hd.className='export-hd'; hd.style.marginBottom='16px';
+  hd.innerHTML='<h2>Riyadh MDC performance</h2><span>'+nowStamp()+'</span>';
+  const inner=document.getElementById('mdcSheetInner');
+  try{ await snap(inner||el,'Riyadh_MDC_'+dstamp()); }catch(err){ alert('Export failed: '+err.message); }
+}
+function mdcAOA(){ const d=mdcAggList(); const h=['MDC','Name','PPH+SMSA couriers','PPP couriers','OFD','POD','POD %','Avg OFD','C2B %','SF %','At risk','Status'];
+  const g=d.g; const rows=d.list.map(function(s){ const st=s.podpct===null?'No volume':(s.podpct>=g.t?'On target':(s.podpct>=g.r?'Below target':'At risk'));
+    return [s.mdc,s.name,s.pph.size,s.ppp.size,s.ofd,s.pod,nz(s.podpct,1),+s.avg.toFixed(1),nz(s.c2b,0),nz(s.sf,0),s.risk||0,st]; });
+  return [h].concat(rows); }
+
 function renderTab(){
   if(TAB==='summary') renderSummary();
   else if(TAB==='overview'){ renderKPIs(); renderCharts(); renderVendorHeatmap(); renderAvgOfdHeatmap(); renderOverviewStations(); }
   else if(TAB==='riyadh') renderRiyadh();
+  else if(TAB==='mdc') renderMDC();
   else if(TAB==='stations') renderStations();
   else if(TAB==='routes') renderRoutes();
   else if(TAB==='track') renderTrack();
@@ -2774,6 +2874,7 @@ document.getElementById('routeExpandBtn').onclick=()=>{ routeExpandAll=!routeExp
 })();
 document.getElementById('dlOverview').onclick=downloadOverview;
 document.getElementById('dlRiyadh').onclick=downloadRiyadh;
+var _dlmdc=document.getElementById('dlMDC'); if(_dlmdc) _dlmdc.onclick=downloadMDC;
 document.getElementById('dlDelay').onclick=()=>snap(document.getElementById('delayTable'),'Delayed_first_POD_'+SEG+'_'+dstamp());
 document.getElementById('dlUtil').onclick=downloadUtil;
 document.getElementById('delayMin').addEventListener('input',e=>{ const v=parseInt(e.target.value); if(!isNaN(v)&&v>=0){ DELAY_MIN=v; renderDelayed(); updatePills(); } });
@@ -2904,6 +3005,7 @@ function wireExp(base,aoaFn,label,sheet){
 wireExp('dlAllStations',stationsAOA,'Stations','Stations');
 wireExp('dlOverview',overviewAOA,'Overview','Overview');
 wireExp('dlRiyadh',riyadhAOA,'Riyadh_B2C','Riyadh');
+wireExp('dlMDC',mdcAOA,'Riyadh_MDC','MDC');
 wireExp('sumDl',summaryAOA,'Summary','Summary');
 wireExp('dlRoutes',routesAOA,'Routes','Routes');
 wireExp('dlTrack',trackAOA,'Courier_tracking','Tracking');
