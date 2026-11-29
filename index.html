@@ -340,6 +340,13 @@ select,input[type=number]{font-family:inherit;font-size:13px;border:1px solid va
 .export-sheet .stncard{box-shadow:none}
 .cour-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;padding:0 2px}
 .cour-2col .mini{width:100%}
+
+.dlgrp{display:inline-flex;gap:6px;align-items:center}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;padding:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);cursor:pointer}
+.iconbtn:hover{color:var(--ink);border-color:var(--muted)}
+.iconbtn svg{width:17px;height:17px}
+.iconbtn.xls:hover{color:var(--ok);border-color:var(--ok)}
+.iconbtn.csv:hover{color:var(--brand);border-color:var(--brand)}
 </style>
 </head>
 <body>
@@ -409,7 +416,7 @@ body.debrief-active #masterDebrief{display:block}
         <label class="eyebrow">Vendor</label><div class="msel" id="sumVendMs"></div>
         <button class="pngbtn" id="sumCopy">Copy for WhatsApp</button>
         <button class="pngbtn" id="sumShare" style="display:none">Share image</button>
-        <button class="pngbtn" id="sumDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Download image</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="sumDl_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="sumDl_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="sumDl" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
         <button class="pngbtn" id="sumEmail">Email</button>
       </div>
     </div>
@@ -421,7 +428,7 @@ body.debrief-active #masterDebrief{display:block}
     <div class="stntoolbar no-snap">
       <div><h3 id="ovToolTitle">Overview</h3><div class="desc">Segment KPIs, per-station performance and load split.</div></div>
       <div style="margin-left:auto;display:flex;gap:8px">
-        <button class="pngbtn" id="dlOverview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Download overview</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlOverview_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlOverview_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlOverview" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div id="overviewSheet">
@@ -495,7 +502,7 @@ body.debrief-active #masterDebrief{display:block}
     <div class="stntoolbar no-snap">
       <div><h3>Riyadh B2C performance</h3><div class="desc">All Riyadh last-mile (RUH 1&ndash;5) rolled into one view &middot; always B2C, independent of the region filter.</div></div>
       <div style="margin-left:auto;display:flex;gap:8px">
-        <button class="pngbtn" id="dlRiyadh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Download page</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlRiyadh_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlRiyadh_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlRiyadh" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div id="riyadhSheet"></div>
@@ -507,7 +514,7 @@ body.debrief-active #masterDebrief{display:block}
       <div><h3 id="stnTblTitle"></h3><div class="desc">Each station is its own container with its couriers. Conflict and idle rows are excluded from the figures.</div></div>
       <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
         <label class="eyebrow">Vendor</label><div class="msel" id="stnVendMs"></div>
-        <button class="pngbtn" id="dlAllStations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Download all stations</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlAllStations_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlAllStations_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlAllStations" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div class="stngrid" id="stnGrid"></div>
@@ -528,7 +535,7 @@ body.debrief-active #masterDebrief{display:block}
           <button data-st="ok">On target</button>
         </div>
         <button class="pngbtn mini-btn no-snap" id="routeExpandBtn">Expand all</button>
-        <button class="pngbtn mini-btn no-snap" id="dlRoutes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlRoutes_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlRoutes_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlRoutes" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div class="kpis" id="routeKpis" style="margin-bottom:16px"></div>
@@ -552,7 +559,7 @@ body.debrief-active #masterDebrief{display:block}
         </div>
         <label class="eyebrow">Vendor</label><div class="msel" id="trackVendMs"></div>
         <button class="pngbtn mini-btn no-snap" id="trackReset">Reset baseline</button>
-        <button class="pngbtn mini-btn no-snap" id="dlTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlTrack_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlTrack_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlTrack" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div class="kpis" id="trackKpis" style="margin-bottom:16px"></div>
@@ -571,7 +578,7 @@ body.debrief-active #masterDebrief{display:block}
         </div>
         <label class="eyebrow">Station</label><select id="lowStn"></select>
         <label class="eyebrow">Vendor</label><div class="msel" id="lowVendMs"></div>
-        <button class="pngbtn mini-btn no-snap" id="dlLow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlLow_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlLow_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlLow" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div class="stngrid" id="lowGrid"></div>
@@ -585,7 +592,7 @@ body.debrief-active #masterDebrief{display:block}
       <div class="filterbar" style="margin-left:auto">
         <label class="eyebrow">Station</label><select id="utilStn"></select>
         <label class="eyebrow">Vendor</label><div class="msel" id="utilVendMs"></div>
-        <button class="pngbtn mini-btn no-snap" id="dlUtil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlUtil_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlUtil_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlUtil" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
       </div>
     </div>
     <div class="stngrid" id="utilGrid"></div>
@@ -598,7 +605,7 @@ body.debrief-active #masterDebrief{display:block}
         <div class="filterbar">
           <label class="eyebrow">Over (min)</label><input type="number" class="num" id="delayMin" style="width:80px" value="120">
           <label class="eyebrow">Station</label><select id="delayStn"></select>
-          <button class="pngbtn mini-btn no-snap" id="dlDelay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+          <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlDelay_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlDelay_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlDelay" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
         </div>
       </div>
       <div class="scroll"><table id="delayTable"></table></div>
@@ -656,7 +663,7 @@ body.debrief-active #masterDebrief{display:block}
       <div class="filterbar" style="margin-left:auto" id="calcTools">
         <label class="eyebrow">Segment</label>
         <select id="calc_seg"><option>All</option><option>B2C</option><option>B2B</option></select>
-        <button class="pngbtn mini-btn no-snap" id="dlCalc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Image</button>
+        <span class="dlgrp no-snap"><button class="iconbtn csv" id="dlCalc_csv" title="Download CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="iconbtn xls" id="dlCalc_xlsx" title="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9 4.5v15M15 4.5v15"/></svg></button><button class="iconbtn" id="dlCalc" title="Download image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 15l-4.5-4.5L5 19.5"/></svg></button></span>
         <button class="pngbtn mini-btn no-snap" id="calcLockBtn">Lock</button>
       </div>
     </div>
@@ -2835,6 +2842,76 @@ document.getElementById('sumDl').onclick=()=>snap(document.getElementById('sumSh
   }
 })();
 loadRows(SEED); bindTargets(); bindCalc(); applyCalcLockUI(); renderExclusions(); renderAll(true);
+
+/* ===== tabular exports: CSV / Excel ===== */
+function nz(v,d){ return (v===null||v===undefined)?'':(typeof v==='number'?+v.toFixed(d==null?1:d):v); }
+function aoaToCSV(a){ return a.map(r=>r.map(c=>{ let x=(c==null?'':String(c)); return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }).join(',')).join('\r\n'); }
+function _dl(blob,name){ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),2000); }
+function exportCSV(name,aoa){ if(!aoa||aoa.length<2){alert('Nothing to export in this view.');return;} _dl(new Blob(['﻿'+aoaToCSV(aoa)],{type:'text/csv;charset=utf-8'}),name+'.csv'); }
+function exportXLSX(name,sheet,aoa){ if(!aoa||aoa.length<2){alert('Nothing to export in this view.');return;} try{ const ws=XLSX.utils.aoa_to_sheet(aoa); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,(sheet||'Sheet1').slice(0,31)); XLSX.writeFile(wb,name+'.xlsx'); }catch(e){ alert('Excel export failed: '+e.message); } }
+function expName(base){ return base+'_'+SEG+'_'+dstamp(); }
+function stnStatus(p,g){ return p===null?'No volume':(p>=g.t?'On target':(p>=g.r?'Below target':'At risk')); }
+
+function stationsAOA(){ const g=tgt(),b2c=SEG==='B2C'; const h=['Station','Couriers','OFD','POD','POD %'].concat(b2c?['C2B %']:[]).concat(['SF %','At risk','Status']);
+  const rows=stationAgg(mselSet('stnVendMs')).map(s=>[s.station,s.crr,s.ofd,s.pod,nz(s.podpct,1)].concat(b2c?[nz(s.pupPct,0)]:[]).concat([nz(s.sf,0),s.risk||0,stnStatus(s.podpct,g)])); return [h].concat(rows); }
+function overviewAOA(){ const g=tgt(),b2c=SEG==='B2C'; const h=['Station','Couriers','OFD','POD','POD %'].concat(b2c?['C2B %']:[]).concat(['SF %','At risk','Status']);
+  const rows=stationAgg().map(s=>[s.station,s.crr,s.ofd,s.pod,nz(s.podpct,1)].concat(b2c?[nz(s.pupPct,0)]:[]).concat([nz(s.sf,0),s.risk||0,stnStatus(s.podpct,g)])); return [h].concat(rows); }
+function riyadhAOA(){ return riyadhScoped(function(){ const g=tgt(); const h=['Station','Couriers','OFD','POD','POD %','Avg OFD','C2B %','SF %','At risk','Status'];
+  const rows=stationAgg().map(s=>{ const avg=s.crr?s.ofd/s.crr:0; return [s.station,s.crr,s.ofd,s.pod,nz(s.podpct,1),+avg.toFixed(1),nz(s.pupPct,0),nz(s.sf,0),s.risk||0,stnStatus(s.podpct,g)]; }); return [h].concat(rows); }); }
+function summaryAOA(){ const d=summaryData(),g=d.g,b2c=SEG==='B2C'; const order=activeCities();
+  const st=d.stns.slice().sort((a,b)=>{const ia=order.indexOf(a.city),ib=order.indexOf(b.city);return (ia<0?999:ia)-(ib<0?999:ib);});
+  const h=['Station','Couriers','OFD','POD','POD %'].concat(b2c?['C2B %']:[]).concat(['SF %','At risk','Status']);
+  const rows=st.map(s=>[s.station,s.crr,s.ofd,s.pod,nz(s.podpct,1)].concat(b2c?[nz(s.pupPct,0)]:[]).concat([nz(s.sf,0),s.risk||0,stnStatus(s.podpct,g)])); return [h].concat(rows); }
+function routesAOA(){ const g=tgt(),b2c=SEG==='B2C'; let list=routeFlat(mselSet('routeVendMs'));
+  const ss=document.getElementById('routeStn'); const sf=(ss&&ss.value&&ss.value!=='All stations')?ss.value:''; if(sf)list=list.filter(r=>r.station===sf);
+  if(routeStatus)list=list.filter(r=>routeStatusOf(r,g)===routeStatus);
+  const q=routeSearch.trim().toLowerCase(); if(q)list=list.filter(r=>r.route.toLowerCase().includes(q)||r.station.toLowerCase().includes(q)||shortV(r.vendor).toLowerCase().includes(q));
+  list=sortRoutes(list);
+  const h=['Station','Route','Vendor','Couriers','OFD','Avg OFD','POD','POD %'].concat(b2c?['C2B %']:[]).concat(['SF %','Status']);
+  const rows=list.map(r=>[r.station,r.route,shortV(r.vendor),r.crr,r.ofd,+r.avg.toFixed(1),r.pod,nz(r.podpct,1)].concat(b2c?[nz(r.c2b,0)]:[]).concat([nz(r.sf,0),statusLabel(routeStatusOf(r,g))])); return [h].concat(rows); }
+function trackAOA(){ let list=trackData();
+  const ss=document.getElementById('trackStn'); const sf=(ss&&ss.value&&ss.value!=='All stations')?ss.value:''; if(sf)list=list.filter(c=>c.station===sf);
+  if(COURIER_PREV){ if(trackChange==='down')list=list.filter(c=>c.dpod!==null&&c.dpod<-0.05); else if(trackChange==='up')list=list.filter(c=>c.dpod!==null&&c.dpod>0.05); else if(trackChange==='new')list=list.filter(c=>c.isNew); }
+  const q=trackSearch.trim().toLowerCase(); if(q)list=list.filter(c=>(c.emp||'').toLowerCase().includes(q)||(c.route||'').toLowerCase().includes(q)||shortV(c.isp||'').toLowerCase().includes(q)||(c.station||'').toLowerCase().includes(q));
+  list.sort((a,b)=>{ if(a.dpod===null&&b.dpod===null)return (a.podpct==null?999:a.podpct)-(b.podpct==null?999:b.podpct); if(a.dpod===null)return 1; if(b.dpod===null)return -1; return a.dpod-b.dpod; });
+  const tr=c=>c.isNew?'New':(c.dpod===null?'-':(c.dpod>0.05?'Improved':(c.dpod<-0.05?'Dropped':'Flat')));
+  const h=['Emp','Route','Station','Vendor','OFD','Delta OFD','POD','Delta POD','POD %','Delta POD %','SF %','Delta SF','Trend'];
+  const rows=list.map(c=>[c.emp||'',c.route,c.station,shortV(c.isp),c.ofd,nz(c.dofd,0),c.pod,nz(c.dpodc,0),nz(c.podpct,0),nz(c.dpod,1),nz(c.sf,0),nz(c.dsf,0),tr(c)]); return [h].concat(rows); }
+function lowAOA(){ const byV=lowGroupBy==='vendor'; const groups=lowGroups();
+  const h=byV?['Vendor','Emp','Route','Station','OFD','POD','POD %','PIN %','SF %']:['Station','Emp','Route','Vendor','OFD','POD','POD %','PIN %','SF %'];
+  const rows=[]; groups.forEach(gp=>{ const t=gp.byVendor?shortV(gp.key):gp.key; gp.rows.forEach(r=>{ rows.push(byV?[t,r.emp,r.route,r.station,r.ofd,r.pod,nz(r.podpct,0),nz(r.pinpct,0),nz(r.sf,0)]:[t,r.emp,r.route,shortV(r.isp),r.ofd,r.pod,nz(r.podpct,0),nz(r.pinpct,0),nz(r.sf,0)]); }); }); return [h].concat(rows); }
+function utilAOA(){ const h=['Station','Emp','Route','Vendor','OFD','Target','Below by','POD %','SF %']; const rows=[];
+  utilGroups().forEach(gp=>gp.rows.forEach(r=>{ const t=T.ofd_targets[r.isp]; rows.push([gp.station,r.emp,r.route,shortV(r.isp),r.ofd,t,t-r.ofd,nz(r.podpct,0),nz(r.sf,0)]); })); return [h].concat(rows); }
+function delayAOA(){ let data=delayedRows(); const ss=document.getElementById('delayStn'); if(ss&&ss.value&&ss.value!=='All stations')data=data.filter(r=>r.station===ss.value);
+  const h=['Route','Emp','Vendor','City','Station','Started','1st POD (min)','Over by (min)'];
+  const rows=data.map(r=>[r.route,r.emp,shortV(r.isp),r.city,r.station,r.started||'',Math.round(r.firstPodMin),Math.round(r.firstPodMin-DELAY_MIN)]); return [h].concat(rows); }
+function calcAOA(){ if(!CALC_UNLOCKED){ alert('Unlock the Calculations tab first.'); return null; }
+  const days=cRate('calc_days',26)||26, smsaRate=cRate('calc_smsaRate',8500), fuel=cRate('calc_fuel',35), pphRate=cRate('calc_pphRate',8500);
+  const thr=cRate('calc_incThr',55),r1=cRate('calc_incR1',3),r2=cRate('calc_incR2',3.5),r3=cRate('calc_incR3',4); const seg=calcSeg();
+  let rows=ROWS.filter(r=>!r.excluded && inReg(r)); if(seg)rows=rows.filter(r=>r.seg===seg);
+  if(!rows.length){ alert('No data for the selected scope.'); return null; }
+  const byStn={}; rows.forEach(r=>{ const st=r.station; if(!byStn[st])byStn[st]={station:st,smsa:new Set(),pph:new Set(),pppPOD:0,pppCost:0,pod:0,inc:0};
+    const c=costClass(r.isp); if(c==='SMSA')byStn[st].smsa.add(r.emp); else if(c==='PPH')byStn[st].pph.add(r.emp); else { byStn[st].pppPOD+=(r.pod||0); byStn[st].pppCost+=pppRate(r.isp)*(r.pod||0); }
+    byStn[st].pod+=(r.pod||0); byStn[st].inc+=courierB2CInc(r,thr,r1,r2,r3); });
+  const list=Object.values(byStn).map(s=>{ const smsaC=s.smsa.size*smsaRate/days+s.smsa.size*(fuel||0),pphC=s.pph.size*pphRate/days,tot=smsaC+pphC+s.pppCost+s.inc; return {station:s.station,smsaH:s.smsa.size,pphH:s.pph.size,pppS:s.pppPOD,pod:s.pod,cost:tot,cps:s.pod>0?tot/s.pod:null}; }).sort((a,b)=>(b.cps==null?-1:b.cps)-(a.cps==null?-1:a.cps));
+  const h=['Station','SMSA hd','PPH hd','PPP shp','POD','Daily cost (SAR)','CPS (SAR)'];
+  const rows2=list.map(s=>[s.station,s.smsaH,s.pphH,Math.round(s.pppS),Math.round(s.pod),Math.round(s.cost),s.cps===null?'':+s.cps.toFixed(2)]); return [h].concat(rows2); }
+
+function wireExp(base,aoaFn,label,sheet){
+  const c=document.getElementById(base+'_csv'); if(c)c.onclick=function(){ const a=aoaFn(); if(a)exportCSV(expName(label),a); };
+  const x=document.getElementById(base+'_xlsx'); if(x)x.onclick=function(){ const a=aoaFn(); if(a)exportXLSX(expName(label),sheet,a); };
+}
+wireExp('dlAllStations',stationsAOA,'Stations','Stations');
+wireExp('dlOverview',overviewAOA,'Overview','Overview');
+wireExp('dlRiyadh',riyadhAOA,'Riyadh_B2C','Riyadh');
+wireExp('sumDl',summaryAOA,'Summary','Summary');
+wireExp('dlRoutes',routesAOA,'Routes','Routes');
+wireExp('dlTrack',trackAOA,'Courier_tracking','Tracking');
+wireExp('dlLow',lowAOA,'Low_performers','Low');
+wireExp('dlUtil',utilAOA,'Utilization','Utilization');
+wireExp('dlDelay',delayAOA,'Delayed_first_POD','Delayed');
+wireExp('dlCalc',calcAOA,'CPS','CPS');
+
 
 /* ---- master tabs: SPanel | Courier Debrief ---- */
 function openDebriefFrame(){
