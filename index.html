@@ -1767,6 +1767,7 @@ function renderStations(){
       '<div class="stncard-hd">'+
         '<div><div class="stncard-name">'+s.station+'</div><div class="stncard-sub">'+s.crr+' couriers &middot; '+vN+' vendor'+(vN>1?'s':'')+' &middot; '+stTxt+'</div></div>'+
         '<div class="stncard-pod '+st+'"><span>POD</span><b>'+fmtPct(s.podpct,1)+'</b></div>'+
+        '<button class="pngbtn mini-btn no-snap" onclick="stationCSV(\''+s.station.replace(/'/g,"")+'\')">CSV</button>'+
         '<button class="pngbtn mini-btn no-snap" onclick="snapStation(\''+s.station.replace(/'/g,"")+'\')">PNG</button>'+
       '</div>'+
       '<div class="stncard-stats">'+
@@ -1792,6 +1793,15 @@ function renderStations(){
   }).join('');
 }
 function toggleCour(station){ courierOpen[station]=!courierOpen[station]; renderStations(); }
+function stationCSV(station){
+  const s=stationAgg(mselSet('stnVendMs')).find(x=>x.station===station);
+  if(!s){ alert('Station not found.'); return; }
+  const b2c=SEG==='B2C';
+  const h=['Route','Emp','Vendor','OFD','POD','POD %'].concat(b2c?['C2B %']:[]).concat(['PIN %','SF %']);
+  const cs=s.couriers.slice().sort((a,b)=>(a.podpct==null?999:a.podpct)-(b.podpct==null?999:b.podpct));
+  const rows=cs.map(c=>[c.route,c.emp,shortV(c.isp),c.ofd,c.pod,nz(c.podpct,1)].concat(b2c?[nz(c.puppct,0)]:[]).concat([nz(c.pinpct,0),nz(c.sf,0)]));
+  exportCSV(station.replace(/[^A-Za-z0-9]+/g,'_')+'_'+SEG+'_'+dstamp(), [h].concat(rows));
+}
 async function captureCanvas(el){
   const touched=[];
   function set(node,prop,val){ touched.push([node,prop,node.style[prop]]); node.style[prop]=val; }
