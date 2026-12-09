@@ -645,7 +645,7 @@ body.debrief-active #masterDebrief{display:block}
         <div class="frow"><label>C2B pickup target</label><input type="number" class="num" id="t_b2c_c2b"></div>
       </div>
       <div class="tset">
-        <h3>B2B &middot; Priority</h3><p>PD population. POD % computed after conflict rows are removed.</p>
+        <h3>B2B &middot; Priority</h3><p>PD population. Every courier is counted; conflict rows are flagged in the POD conflicts tab but stay in all figures.</p>
         <div class="frow"><label>POD % target</label><input type="number" class="num" id="t_b2b_pod_t"></div>
         <div class="frow"><label>POD % risk floor</label><input type="number" class="num" id="t_b2b_pod_r"></div>
       </div>
@@ -936,7 +936,7 @@ function tgt(){ return SEG==='B2C' ? {t:T.b2c_pod_t,r:T.b2c_pod_r} : {t:T.b2b_po
 
 /* ---------- aggregation ---------- */
 function segRows(){ return ROWS.filter(r=>r.seg===SEG && !r.excluded && inReg(r)); }
-function scored(){ return segRows().filter(r=>!r.conflict && r.ofd!==null && r.ofd>0); } // rows valid for POD% (real deliveries out)
+function scored(){ return segRows().filter(r=>r.conflict || (r.ofd!==null && r.ofd>0)); } // all real couriers incl. conflicts (conflicts stay flagged in the POD conflicts tab)
 function idleRows(){ return segRows().filter(r=>!r.conflict && (r.ofd===null||r.ofd===0) && (r.pod===null||r.pod===0)); }
 
 function stationAgg(vendorFilter){
@@ -2105,7 +2105,7 @@ async function downloadLow(){
 /* ---------- utilization ---------- */
 function utilRows(){
   if(SEG!=='B2C') return [];
-  return segRows().filter(r=>!r.conflict && (r.isp in T.ofd_targets) && r.ofd!==null && r.ofd < T.ofd_targets[r.isp])
+  return segRows().filter(r=>(r.isp in T.ofd_targets) && r.ofd!==null && r.ofd < T.ofd_targets[r.isp])
     .sort((a,b)=>(a.ofd)-(b.ofd));
 }
 function utilCardHTML(station,rows){
@@ -2510,7 +2510,7 @@ function onDataPasted(){
   else { COURIER_PREV=null; PREV_STAMP=null; }               // new day or first paste -> reset
   if(STORAGE_OK){ try{ localStorage.setItem(SNAP_KEY, JSON.stringify({date:today, time:Date.now(), map:buildCourierSnapAll()})); }catch(e){} }
 }
-function buildCourierSnapAll(){ return courierSnapFromRows(ROWS.filter(r=>!r.excluded && !r.conflict)); }
+function buildCourierSnapAll(){ return courierSnapFromRows(ROWS.filter(r=>!r.excluded)); }
 function resetTrack(){ if(STORAGE_OK){ try{ localStorage.removeItem(SNAP_KEY); }catch(e){} } COURIER_PREV=null; PREV_STAMP=null; if(TAB==='track') renderTrack(); toast('Tracking baseline cleared. The next paste starts fresh.'); }
 function dCell(d,dig){
   if(d===null||d===undefined) return '<td class="dlt-0">—</td>';
@@ -2525,7 +2525,7 @@ function trackScope(){
 }
 function trackData(){
   const vsel=mselSet('trackVendMs');
-  let sr=segRows().filter(r=>!r.conflict); if(vsel.size) sr=sr.filter(r=>vsel.has(r.isp));
+  let sr=segRows(); if(vsel.size) sr=sr.filter(r=>vsel.has(r.isp));
   const cur=courierSnapFromRows(sr);
   const all=Object.values(cur).map(c=>{
     const p=COURIER_PREV?COURIER_PREV[c.emp]:null;
